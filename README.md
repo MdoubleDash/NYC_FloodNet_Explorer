@@ -2,7 +2,7 @@
 
 This is a Shiny app about where and why streets flood in New York City. It is built on FloodNet sensor data, and each flood is matched with the radar rainfall over that block and the tide at the nearest NOAA gauge.
 
-- GitHub Pages (shinylive, runs in the browser): Will add the link when deployed
+- GitHub Pages (shinylive, runs in the browser): [NYC FloodNet Explorer](https://mdoubledash.github.io/NYC_FloodNet_Explorer/)
 
 ## Running the app
 
