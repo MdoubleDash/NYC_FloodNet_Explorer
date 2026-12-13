@@ -1,0 +1,39 @@
+"story","story_title","order","file","alt","width_px","height_px"
+1,"Housing permits and rent",1,"stories/story1/01_dot_plot.png","Dot plot of 2023 to 2024 rent change by building class for the 11 metros on one shared axis.",1152,1008
+1,"Housing permits and rent",2,"stories/story1/02_faceted_bars.png","Bar charts of the same rent changes split into one panel per building class.",1152,1008
+1,"Housing permits and rent",3,"stories/story1/03_supply_tiers.png","Supply tiers overlap, but the fastest builders saw lower rent growth from 2023 to 2024 among metros over one million people.",1152,1440
+1,"Housing permits and rent",4,"stories/story1/04_yoy_rent.png","High-supply metros saw median rent growth cool faster and further after 2022 than low-supply metros.",1152,864
+1,"Housing permits and rent",5,"stories/story1/05_rent_index.png","The fastest builders flattened rents since 2021 while New York tracked the restrictive metros.",1152,1296
+2,"Fed dual mandate",1,"stories/story2/01_overview.png","Thirty years of inflation, unemployment and the fed funds rate, with recessions and Fed policy frameworks marked.",1152,1440
+2,"Fed dual mandate",2,"stories/story2/02_cpi_path.png","CPI-U since 2012 against a 2 percent path: FAIT was meant to make up a shortfall but left prices above the path.",1152,1440
+2,"Fed dual mandate",3,"stories/story2/03_target_distance.png","Box plots of monthly distance from the inflation target: explicit targeting kept inflation below 2 percent while FAIT let it run far above.",1152,1440
+2,"Fed dual mandate",4,"stories/story2/04_hike_timing.png","In 2015 the Fed raised rates a year before inflation reached 2 percent; under FAIT it waited a year after inflation passed it.",1152,1440
+2,"Fed dual mandate",5,"stories/story2/05_trade_prices.png","Import and export prices ran ahead of consumer prices in 2021 and are doing so again.",1152,1440
+3,"Road deaths by state",1,"stories/story3/01_deaths_map.png","Map of road deaths per 100,000 residents in 2024: Mississippi loses 5.5 times as many residents as Rhode Island.",1382,950
+3,"Road deaths by state",2,"stories/story3/02_miles_vs_rate.png","Scatter of miles driven per resident against deaths per mile by state, with curves of equal deaths per resident.",1382,950
+3,"Road deaths by state",3,"stories/story3/03_factor_maps.png","Four small maps of state factors: driving more and on rural roads matches the deaths map best.",1382,950
+3,"Road deaths by state",4,"stories/story3/04_crash_dots.png","Dot map of every fatal crash in 2023 to 2024: urban crashes cluster in metros while rural crashes spread across the country.",1382,950
+3,"Road deaths by state",5,"stories/story3/05_rural_urban.png","Rural fatal crashes involve speeding as often as urban ones but happen on faster roads, farther from help.",1382,950
+3,"Road deaths by state",6,"stories/story3/06_belt_laws.png","Primary belt laws raise belt use but deaths per mile are about the same as under secondary laws.",1382,950
+4,"NYC Airbnb revenue",1,"stories/story4/01_revenue_map.png","Map of NYC neighborhoods: Manhattan's core and Downtown Brooklyn carry the location premium in Airbnb revenue.",1368,1008
+4,"NYC Airbnb revenue",2,"stories/story4/02_price_occupancy.png","Neighborhood price against occupancy: strong neighborhoods win on both while weak ones fail on occupancy.",1368,1008
+4,"NYC Airbnb revenue",3,"stories/story4/03_revenue_grid.png","Median nightly revenue by borough, room type and guest capacity: a large Manhattan home earns about eight times a Bronx room.",1368,1008
+4,"NYC Airbnb revenue",4,"stories/story4/04_host_practices.png","Responsive, highly rated, well-equipped listings out-earn similar listings.",1368,1008
+4,"NYC Airbnb revenue",5,"stories/story4/05_practices_stack.png","Hosts doing all four good practices earn about three times those doing none.",1368,1008
+4,"NYC Airbnb revenue",6,"stories/story4/06_price_tradeoff.png","Higher-priced listings lose nights but still earn more than their peers.",1368,1008
+4,"NYC Airbnb revenue",7,"stories/story4/07_amenities.png","Fully equipped homes out-earn peers, and allowing smoking is the clearest drag on revenue.",1368,1008
+5,"Ames housing prices",1,"stories/story5/01_data.png","Bigger, better-built Ames houses sell for more, and the quality gap widens as houses get larger.",1368,1008
+5,"Ames housing prices",2,"stories/story5/02_pca.png","Principal components of house characteristics show newer houses are also bigger and better built.",1368,1008
+5,"Ames housing prices",3,"stories/story5/03_model_fit.png","Predicted against observed sale prices for the Gamma regression model.",1368,1008
+5,"Ames housing prices",4,"stories/story5/04_size_quality.png","Predicted price by living area for three quality levels: size is worth more in a better-built house.",1368,1008
+5,"Ames housing prices",5,"stories/story5/05_neighborhoods.png","Raw median against model-adjusted price by neighborhood: location matters far less than raw prices suggest.",1368,1008
+5,"Ames housing prices",6,"stories/story5/06_factors.png","Raw against adjusted price effects of each feature: size, build quality and age still lead once the rest of the house is held fixed.",1368,1008
+5,"Ames housing prices",7,"stories/story5/07_small_features.png","Among smaller features only an excellent kitchen clearly pays, and the first garage bay matters most.",1368,1008
+5,"Ames housing prices",8,"stories/story5/08_waterfall.png","Waterfall of what turns a 140k house into a 260k one: mostly size, build quality and location.",1368,1008
+6,"Instacart segmentation",1,"stories/story6/01_data.png","Instacart customers by number of orders and items bought: volume grows with the number of orders.",1483,1051
+6,"Instacart segmentation",2,"stories/story6/02_pca.png","Variance explained and top aisle loadings of the principal components: no single pattern dominates.",1483,1051
+6,"Instacart segmentation",3,"stories/story6/03_choose_k.png","Elbow and silhouette curves for 2 to 10 segments, with 5 segments chosen.",1483,1051
+6,"Instacart segmentation",4,"stories/story6/04_method_agreement.png","Hierarchical clustering and k-means agree on the produce and home-cook segments.",1483,1051
+6,"Instacart segmentation",5,"stories/story6/05_what_they_buy.png","Heatmap of the most over-represented aisles in each of the five segments.",1483,1051
+6,"Instacart segmentation",6,"stories/story6/06_how_they_buy.png","Order frequency and items per segment: young families order most often and buy the most.",1483,1051
+6,"Instacart segmentation",7,"stories/story6/07_when_they_buy.png","Order share by hour and weekday: household restockers and produce buyers order mid-morning.",1483,1051

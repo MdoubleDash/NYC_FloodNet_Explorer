@@ -1,0 +1,16 @@
+# downloads and build outputs; the scripts recreate them
+data-raw/*
+!data-raw/rain_area/
+shinylive_site/
+
+# keys
+.env
+
+# R and OS files
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+rsconnect/
+.DS_Store
+Thumbs.db
