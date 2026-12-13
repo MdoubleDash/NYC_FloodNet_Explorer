@@ -47,7 +47,7 @@ profile_server <- function(input, output, session) {
             br(), "Nearest tide gauge: ", tide_names[[s$gauge]], ". Ground ", num(s$ground_in, 1), " in above the local low point.")),
       tags$table(class = "table table-sm small mb-2",
                  tags$thead(tags$tr(tags$th("DEP flood map"), tags$th("Class"))),
-                 tags$tbody(lapply(names(maps), \(n) tags$tr(tags$td(n), tags$td(
+                 tags$tbody(lapply(names(maps), \(n) tags$tr(tags$td(n), tags$td(style = "white-space:nowrap",
                    span(style = paste0("display:inline-block;width:10px;height:10px;margin-right:5px;background:", map_col[[maps[[n]]]])), maps[[n]]))))))
   })
 

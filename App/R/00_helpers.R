@@ -26,13 +26,22 @@ pfmt <- \(t) format(t, "%Y-%m-%d %H:%M:%S")
 
 basemap <- \(m) addProviderTiles(m, providers$Esri.WorldGrayCanvas, options = providerTileOptions(maxNativeZoom = 16, maxZoom = 19))
 
+font_stack <- "Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
+
 pcfg <- function(p, legend = TRUE, ...) {
   leg <- if (is.list(legend)) legend else list(orientation = "h", x = 0, y = 1.12)
-  p |>
+  b <- p |>
     plotly::layout(showlegend = !isFALSE(legend), legend = leg,
-                   margin = list(l = 50, r = 15, t = 10, b = 40), font = list(size = 12),
-                   hoverlabel = list(align = "left"), ...) |>
-    plotly::config(displaylogo = FALSE, modeBarButtonsToRemove = c("lasso2d", "select2d", "autoScale2d", "toggleSpikelines"))
+                   margin = list(l = 50, r = 15, t = 10, b = 40), font = list(family = font_stack, size = 13, color = "#1A1A1A"),
+                   hoverlabel = list(align = "left", font = list(family = font_stack, size = 13)), ...) |>
+    plotly::config(displaylogo = FALSE, modeBarButtonsToRemove = c("lasso2d", "select2d", "autoScale2d", "toggleSpikelines")) |>
+    plotly::plotly_build()
+  for (a in grep("^[xy]axis[0-9]*$", names(b$x$layout), value = TRUE)) {  # axis titles 14px unless a plot sets its own size
+    t <- b$x$layout[[a]]$title
+    if (is.character(t)) t <- list(text = t)
+    if (is.list(t) && length(t$text) && nzchar(t$text[1]) && is.null(t$font$size)) b$x$layout[[a]]$title <- modifyList(t, list(font = list(size = 14)))
+  }
+  b
 }
 
 vline <- \(x, color = oi[["vermillion"]]) list(type = "line", xref = "x", yref = "paper", x0 = x, x1 = x, y0 = 0, y1 = 1,

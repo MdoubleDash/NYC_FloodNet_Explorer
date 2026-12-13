@@ -1,13 +1,16 @@
 # Data loading and the tabs are in R/, which shiny sources on its own.
 
-theme <- bs_theme(version = 5, primary = oi[["blue"]], secondary = oi[["gray"]],
-                  base_font = font_collection("system-ui", "-apple-system", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"))
+theme <- bs_theme(version = 5, primary = oi[["blue"]], secondary = oi[["gray"]], "body-color" = "#1A1A1A", "font-weight-base" = 450,
+                  base_font = font_collection("Inter", "system-ui", "-apple-system", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"))
+
+# Inter is served from www/fonts, so it works offline and in shinylive
+font_css <- "@font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url('fonts/InterVariable.woff2') format('woff2'); }"
 
 # Loading screen, hidden once the Overview timeline draws (30 s fallback)
 loader <- tagList(
   tags$style(HTML("
     #app-loader { position: fixed; inset: 0; z-index: 3000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.9rem;
-                  background: #16324F; color: #FFFFFF; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; transition: opacity 0.35s; }
+                  background: #16324F; color: #FFFFFF; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; transition: opacity 0.35s; }
     #app-loader.done { opacity: 0; pointer-events: none; } #app-loader h1 { font-size: 2rem; font-weight: 700; margin: 0; } #app-loader p { margin: 0; }
     #app-loader .sub { color: #C9DCEB; font-size: 1rem; } #app-loader .msg { color: #FFFFFF; font-size: 0.95rem; min-height: 1.4em; }
     #app-loader .spin { width: 44px; height: 44px; border: 4px solid rgba(255, 255, 255, 0.2); border-top-color: #56B4E9; border-radius: 50%; animation: app-spin 0.9s linear infinite; }
@@ -33,25 +36,29 @@ loader <- tagList(
 ui <- page_navbar(
   id = "nav", title = "NYC FloodNet", theme = theme, fillable = c("overview", "hotspots"), navbar_options = navbar_options(bg = "#16324F", theme = "dark", collapsible = TRUE),
   header = tagList(plotly_build(plot_ly(type = "scatter", mode = "markers"))$dependencies, loader,  # load plotly JS up front, or shinylive can draw before it exists
-    tags$head(tags$meta(name = "color-scheme", content = "light only"), tags$link(rel = "icon", href = "data:,"), tags$script(HTML("
+    tags$head(tags$meta(name = "color-scheme", content = "light only"), tags$link(rel = "icon", href = "data:,"),
+    tags$link(rel = "preload", href = "fonts/InterVariable.woff2", as = "font", type = "font/woff2", crossorigin = NA), tags$style(HTML(font_css)), tags$script(HTML("
     Shiny.addCustomMessageHandler('hour-line', function(m) {
       m.ids.forEach(function(id) { var gd = document.getElementById(id); if (gd && gd._fullLayout && window.Plotly) Plotly.relayout(gd, {shapes: m.shapes}); });
     });")), tags$style(HTML("
     .lead-text { max-width: 1100px; margin: 0.5rem 0 1rem; } .lead-text p { font-size: 1.05rem; }
     .ov-top { margin-bottom: 0; } .ov-top .lead-text { margin: 0; } .ov-top .lead-text h3 { font-size: 1.4rem; margin-bottom: 0.4rem; } .ov-top .lead-text p { font-size: 0.95rem; margin-bottom: 0.4rem; }
-    .ov-kpis { gap: 0.6rem !important; } .ov-kpis .bslib-value-box { margin: 0; min-height: 0; } .ov-kpis .value-box-area { padding: 0.5rem 0.8rem !important; } .ov-kpis .value-box-title { font-size: 0.85rem; margin: 0; } .ov-kpis .bslib-value-box .value-box-value { font-size: 1.35rem; } .ov-kpis .bslib-value-box p { font-size: 0.78rem; }
+    .ov-kpis { gap: 0.6rem !important; } .ov-kpis .bslib-value-box { margin: 0; min-height: 0; } .ov-kpis .value-box-area { padding: 0.5rem 0.8rem !important; } .ov-kpis .value-box-title { font-size: 0.9rem; margin: 0; } .ov-kpis .bslib-value-box .value-box-value { font-size: 1.35rem; } .ov-kpis .bslib-value-box p { font-size: 0.85rem; }
     .ov-card { min-height: 230px; } .ov-card .card-header { padding: 0.4rem 0.8rem; font-size: 0.92rem; } .ov-card .card-footer { padding: 0.25rem 0.8rem; } .ov-bottom { min-height: 260px; }
     #ov_timeline, #ov_map, #ov_season { min-height: 160px; }
     .ov-kpis .bslib-value-box, .ov-kpis .card-body { padding: 0 !important; height: auto !important; } .ov-kpis .value-box-grid { min-height: 0 !important; } .ov-kpis .bslib-value-box p { margin: 0; line-height: 1.2; } .ov-kpis .value-box-value { margin: 0.1rem 0 !important; line-height: 1.2; }
     .ov-card .card-body { overflow: hidden; padding: 0.3rem 0.5rem; } .ov-card { flex: 1 1 0; } .ov-timeline { flex: 1.15 1 0; } .ov-bottom { flex: 1 1 0; }
     .about-text { max-width: 950px; } .card-header { font-weight: 600; }
+    .text-muted { color: #4A5866 !important; } p.small { font-size: 0.9rem; }
+    table, .value-box-value, .hs-top-value, .hs-top-rank { font-variant-numeric: tabular-nums; } .bslib-value-box .value-box-value { font-weight: 700; }
+    .leaflet-container, .leaflet-container .info, .leaflet-tooltip { font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 13px; }
     .bslib-value-box .value-box-value { font-size: 1.6rem; white-space: nowrap; } .bslib-value-box p { margin-bottom: 0; font-size: 0.85rem; }
     .hs-wrap { min-height: 0; gap: 0.6rem; } .hs-wrap .dataTables_filter { margin-bottom: 0.4rem; } .hs-dt { position: relative; min-height: 0; }
     .hs-top { flex: 0 0 auto; margin: 0; cursor: pointer; overflow: hidden; background: #F4F8FC; border-color: #C9DCEB; transition: background 0.15s, box-shadow 0.15s; }
     .hs-top:hover, .hs-top:focus-visible { background: #E8F1F9; box-shadow: 0 2px 10px rgba(22, 50, 79, 0.15); outline: none; }
     .hs-top-inner { display: flex; align-items: center; gap: 1.2rem; padding: 0.55rem 1rem; border-left: 6px solid transparent; }
     .hs-top-rank { font-size: 1.7rem; font-weight: 700; color: #16324F; line-height: 1; }
-    .hs-top-main { flex: 1 1 auto; min-width: 0; } .hs-top-kicker, .hs-top-ctx, .hs-top-label { font-size: 0.8rem; color: #5B6B7A; } .hs-top-kicker { font-weight: 600; }
+    .hs-top-main { flex: 1 1 auto; min-width: 0; } .hs-top-kicker, .hs-top-ctx, .hs-top-label { font-size: 0.85rem; color: #4A5866; } .hs-top-kicker { font-weight: 600; }
     .hs-top-kicker::first-letter { text-transform: uppercase; } .hs-top-site { font-size: 1.2rem; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hs-top-site .badge { font-size: 0.7rem; vertical-align: middle; } .hs-top-metric { text-align: right; white-space: nowrap; } .hs-top-value { font-size: 1.7rem; font-weight: 700; line-height: 1.1; color: #0072B2; }
     .hs-top-btn { white-space: nowrap; pointer-events: none; }

@@ -55,10 +55,10 @@ overview_server <- function(input, output, session, goto_site) {
     up <- plot_ly(sd, x = ~x, hoverinfo = "text", text = hov(sd)) |>
       add_bars(y = ~tidal_events, name = "Tidal events", marker = list(color = type_col[["Tidal"]]), textposition = "none") |>
       add_bars(y = ~rain_events, name = "Rain events", marker = list(color = type_col[["Rain"]]), textposition = "none") |>
-      layout(barmode = "stack", yaxis = list(title = list(text = "Events", font = list(size = 11))))
+      layout(barmode = "stack", yaxis = list(title = list(text = "Events", font = list(size = 12))))
     bot <- plot_ly(cd, x = ~x, y = ~rain, type = "bar", name = "Citywide rain", marker = list(color = oi[["sky"]]), textposition = "none",
                    hoverinfo = "text", text = ~paste0(fd(date), "<br>", num(rain, 2), " in citywide<br>peak hour ", num(peak, 2), " in")) |>
-      layout(yaxis = list(title = list(text = "Rain (in)", font = list(size = 11))))
+      layout(yaxis = list(title = list(text = "Rain (in)", font = list(size = 12))))
     subplot(up, bot, nrows = 2, shareX = TRUE, heights = c(0.6, 0.4), titleY = TRUE, margin = 0.03) |>
       layout(bargap = 0, xaxis = date_ax(),
              annotations = list(
