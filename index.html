@@ -30,7 +30,7 @@
 (function () {
   var done = false, stage = '', pending = 'Loading the page...';
   var say = function (x) {
-    x = String(x).replace(/…/g, '...').trim();
+    x = String(x).replace(/\u2026/g, '...').trim();
     if (!x || done) return;
     var s = document.getElementById('fl-msg'); if (s) s.textContent = x; else pending = x;
   };
