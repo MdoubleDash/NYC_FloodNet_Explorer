@@ -65,6 +65,7 @@ body_html <- r"---(
 unlink(out, recursive = TRUE)
 shinylive::export(here::here("App"), out, quiet = TRUE,
                   template_params = list(title = "NYC FloodNet", include_in_head = head_html, include_before_body = body_html))
+
 # the folder becomes the gh-pages branch
 invisible(file.create(file.path(out, ".nojekyll")))
 files <- list.files(out, recursive = TRUE, full.names = TRUE)
