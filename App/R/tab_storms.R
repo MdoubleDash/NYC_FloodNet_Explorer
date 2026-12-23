@@ -1,4 +1,4 @@
-storm_surge <- c("At the hour the water peaked" = "surge_ft", "Largest in the event window" = "surge_max_ft")
+storm_surge <- c("At the hour the water peaked" = "surge_ft", "Largest in the flood window" = "surge_max_ft")
 
 storms_ui <- function() {
   nav_panel(
@@ -13,14 +13,15 @@ storms_ui <- function() {
         div(class = "fw-semibold mb-2", textOutput("storm_clock")),
         radioButtons("storm_surge", "Surge measure", storm_surge),
         uiOutput("storm_summary"),
-        p(class = "small text-muted", "Surge is observed minus predicted water level at the NOAA gauges, less the slow sea level offset. It tracks the coastal storm, not water at each sensor.")
+        p(class = "small text-muted", "ARI (average recurrence interval) is how many years pass, on average, between rains this heavy at a spot. ",
+          "Surge is how far the water at the NOAA gauges rose above the predicted tide, with the slow rise in sea level removed. It measures the coastal storm at the gauge, which can be far from a given sensor.")
       ),
       layout_columns(
         col_widths = c(7, 5),
         card(full_screen = TRUE,
              card_header(textOutput("storm_title", inline = TRUE)),
              leafletOutput("storm_map", height = "640px"),
-             card_footer(class = "small text-muted", "Blue squares: radar rain in that hour (0.01 degree rainfall grid cells). Red circles: sensors flooding in that hour. Gray dots: other deployed sensors.")),
+             card_footer(class = "small text-muted", "Blue squares: radar rain in that hour (squares about 1 km wide). Red circles: sensors flooding in that hour, bigger for deeper water. Gray dots: other deployed sensors.")),
         div(
           card(card_header("Citywide rain and flooded sensors, hour by hour"), plotlyOutput("storm_rain", height = "230px")),
           card(card_header(textOutput("storm_tide_title", inline = TRUE)), plotlyOutput("storm_tide", height = "260px")),
@@ -29,6 +30,14 @@ storms_ui <- function() {
       )
     )
   )
+}
+
+# Highest flood ARI on a storm day, with the rain duration that set it
+top_ari <- function(d) {
+  e <- events[events$date == d & !is.na(events$ari), ]
+  if (!nrow(e)) return("n/a")
+  e <- e[which.max(e$ari), ]
+  paste0(if (e$ari < 1) "under 1" else format(round(e$ari), big.mark = ","), " yr (", e$ari_hours, " hr)")
 }
 
 storms_server <- function(input, output, session) {
@@ -61,8 +70,12 @@ storms_server <- function(input, output, session) {
     ci <- city(); d <- storm()
     tot <- sum(ci$rain_city_in, na.rm = TRUE)
     k <- which.max(coalesce(ci$rain_city_in, 0))
-    paste0(fd(d), ": ", num(tot, 1), " in fell citywide over these 48 hours, peaking at ", num(ci$rain_city_in[k], 2),
-           " in in the hour ending ", fdt(hour_time(ci$i[k])), "; ", length(unique(st_ev()$sensor_id)), " sensors flooded")
+    n <- length(unique(st_ev()$sensor_id))
+    end <- hour_time(ci$i[k]); h <- as.integer(format(c(end - 3600, end), "%H"))
+    h12 <- ifelse(h %% 12 == 0, 12, h %% 12); ap <- ifelse(h < 12, "AM", "PM")
+    when <- if (ap[1] == ap[2]) paste0(h12[1], " to ", h12[2], " ", ap[2]) else paste0(h12[1], " ", ap[1], " to ", h12[2], " ", ap[2])
+    paste0(fd(d), ": ", num(tot, 1), " inches of rain citywide over 48 hours, peaking at ", num(ci$rain_city_in[k], 2), " inches from ", when,
+           " and ", if (n == 0) "no sensors" else if (n == 1) "1 sensor" else paste(n, "sensors"), " recorded flooding")
   })
 
   output$storm_summary <- renderUI({
@@ -75,9 +88,9 @@ storms_server <- function(input, output, session) {
                tags$tbody(
                  tags$tr(tags$td("Sensors deployed"), tags$td(act)),
                  tags$tr(tags$td("Flooded that day"), tags$td(if (nrow(r)) paste0(r$sensors, " (", pct(r$sensors / act), ")") else 0)),
-                 tags$tr(tags$td("Events in window"), tags$td(paste0(nrow(e), " (", sum(e$tidal), " tidal, ", sum(!e$tidal), " rain)"))),
+                 tags$tr(tags$td("Floods in these 48 hours"), tags$td(paste0(nrow(e), " (", sum(e$tidal), " tidal, ", sum(!e$tidal), " stormwater)"))),
                  tags$tr(tags$td("Wettest grid cell, 48 h"), tags$td(paste(num(cell_tot, 2), "in"))),
-                 tags$tr(tags$td("Highest event ARI"), tags$td(if (nrow(r) && !is.na(r$ari_max)) paste(num(r$ari_max, 1), "yr") else "n/a")),
+                 tags$tr(tags$td("Highest ARI"), tags$td(top_ari(d))),
                  tags$tr(tags$td(if (sv == "surge_ft") "Gauge surge at peak water" else "Largest gauge surge"),
                          tags$td(if (nrow(r) && !is.na(r[[sv]])) paste(num(r[[sv]], 2), "ft") else "n/a")),
                  tags$tr(tags$td("Max wind, JFK or LGA"), tags$td(if (nrow(r)) paste0(num(r$wind_max_mph, 0), " mph, gusts ", num(r$gust_max_mph, 0)) else "n/a"))

@@ -82,7 +82,7 @@ keep <- list(
             "over4_share", "duration_med", "duration_max", "drain_med", "rain1_med", "rain24_med", "storm_ari_med", "ari1_share", "city_rain_med",
             "tidal_share", "dry_share", "summer_share", "tide_med", "surge_med", "surge_top", "last_event"),
   events = c("event_id", "sensor_id", "sensor", "site_id", "site", "type", "tidal", "start", "end", "date", "month", "hour_a", "hour_b",
-             "depth_in", "to_peak_min", "drain_min", "duration_min", paste0("rain_", ari_durs, "h"), "ari", paste0("ari_", ari_durs, "h"),
+             "depth_in", "to_peak_min", "drain_min", "duration_min", paste0("rain_", ari_durs, "h"), "ari", "ari_hours", paste0("ari_", ari_durs, "h"),
              "tide_ft", "surge_ft", "surge_max_ft", "wind_mph"),
   storm_days = c("date", "sensors", "events", "tidal_events", "rain_events", "ari_max", "surge_ft", "surge_max_ft", "wind_max_mph", "gust_max_mph")
 )

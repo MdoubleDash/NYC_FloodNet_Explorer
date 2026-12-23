@@ -2989,7 +2989,7 @@
       "checksum": "ad62800461f5e896b6b6c3d748e1301b"
     },
     "data/events.rds": {
-      "checksum": "24a93e82b961a04beb8992f32a328ad1"
+      "checksum": "ca1c02a27ddfb9849c32f87104306408"
     },
     "data/grid.rds": {
       "checksum": "b71154dbfd5019382c3178af93ad7805"
@@ -3022,34 +3022,37 @@
       "checksum": "f2b610e05b8b4fe1d5662c5f9ee356f9"
     },
     "R/00_helpers.R": {
-      "checksum": "38c299fbb12114153fc65e959fa0dc3e"
+      "checksum": "0b5c900a997a339c76b8885df16d7d14"
     },
     "R/01_data.R": {
-      "checksum": "f8ec0ff8b719f20582a6127bc1c6f903"
+      "checksum": "fd0e43d86b51df213a265ed6f558df14"
     },
     "R/tab_about.R": {
-      "checksum": "07a1633277f2a9f7b17eeff19e850d2d"
+      "checksum": "7d4aecb181565ab4ecc5ae7a6d378e02"
     },
     "R/tab_drivers.R": {
-      "checksum": "f6a0388c0cfa4f5098cc91642cfcb7e8"
+      "checksum": "86336f3fe3d8f6e1e4af93b94bdda695"
     },
     "R/tab_floodmaps.R": {
-      "checksum": "050fcee4babf407b9a737c9247cf8bd4"
+      "checksum": "6422eff80a4d4442b8e3f6047c6e3c67"
+    },
+    "R/tab_floodtypes.R": {
+      "checksum": "dd3d91f37f7568691f7d3443d42231f7"
     },
     "R/tab_hotspots.R": {
-      "checksum": "8a28231914e2ee12c91c95848882941e"
+      "checksum": "9da9346485cd9084aac3dc4993f5a308"
     },
     "R/tab_overview.R": {
-      "checksum": "bd04778f6e4e588eb859bdc0d063c190"
+      "checksum": "c71fba05fb8d14a9418fe9e44cc3148b"
     },
     "R/tab_profile.R": {
-      "checksum": "1783ef368dc52ebeed4a4c9221318979"
+      "checksum": "3b6afd0d1f0b104fb21cd105bc203b1b"
     },
     "R/tab_stories.R": {
-      "checksum": "5674194116bc38411b91a4f2a36b49d2"
+      "checksum": "9a2aaed6eb6c4c6eba65b6de26b42704"
     },
     "R/tab_storms.R": {
-      "checksum": "781b973fe882beb4d3f336fe77d3ea71"
+      "checksum": "7a1aa471d113c5be8e4b588806612d59"
     },
     "www/fonts/InterVariable.woff2": {
       "checksum": "2bf3d951bf9d6109437ea0874bbf12fb"
