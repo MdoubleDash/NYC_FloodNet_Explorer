@@ -6,8 +6,10 @@ hour_index <- \(t, f = floor) as.integer(f((as.numeric(t) - as.numeric(t0)) / 36
 
 sensors <- rd("sensors")
 sites <- rd("sites")
+sites$type[sites$type == "Rain"] <- "Stormwater"  # FloodNet: not tidally influenced
 site_year <- rd("site_year")
 events <- rd("events")
+events$type[events$type == "Rain"] <- "Stormwater"
 series <- rd("series")
 storm_days <- rd("storm_days")
 rain <- rd("rain"); rain_city <- rain$city; city_daily <- rain$daily
@@ -41,21 +43,45 @@ storm_info <- tibble(date = storm_ids) |>
 storm_choices <- setNames(as.character(storm_info$date), storm_info$label)
 storm_window <- \(d) hour_index(as.POSIXct(paste(as.Date(d) - 1, "12:00"), tz = "UTC")) + 0:48
 
-progress("Fitting flood type clusters")
-clus_feats <- c("Events per sensor-year" = "rate_log", "Median depth" = "depth_med", "Median duration" = "dur_log",
-                "Dry-weather share" = "dry_share", "Summer share (Jun to Sep)" = "summer_share", "Median storm ARI" = "ari_log")
-clus_axes <- c("Events per sensor-year (log scale)" = "events_per_year", "Median depth (in)" = "depth_med", "Median duration (min, log scale)" = "duration_med",
-               "Dry-weather share" = "dry_share", "Summer share (Jun to Sep)" = "summer_share", "Median storm ARI (yr, log scale)" = "ari_yr")
-clus_log <- c("events_per_year", "duration_med", "ari_yr")
-clus_sites <- sites |>
-  filter(events >= 3, sensor_years >= 0.5) |>
-  mutate(ari_yr = pmax(coalesce(storm_ari_med, 0.01), 0.01), rate_log = log10(events_per_year), dur_log = log10(duration_med),
-         ari_log = log10(ari_yr), dry_share = coalesce(dry_share, 1))
-clus_x <- scale(as.matrix(clus_sites[clus_feats]))
+progress("Sorting floods into kinds")
+# Each flood is sorted into one of three kinds by k-means on eight event features. Site groups were tried
+# and dropped: they did not beat a fair null, so each street is shown by its own mix of kinds instead.
+ft_sites <- sites |> filter(events >= 3, sensor_years >= 0.5)
+ft_x <- with(events, cbind(log10(pmax(depth_in, 0.1)), log10(pmax(duration_min, 1)), is.na(ari), log10(pmax(coalesce(ari, 0.01), 0.01)),
+                           coalesce(rain_6h, 0) < 0.05, coalesce(surge_ft, median(surge_ft, na.rm = TRUE)), sin(2 * pi * month / 12), cos(2 * pi * month / 12)))
 set.seed(608)
-clus_k <- 3:6
-clus_fits <- setNames(lapply(clus_k, \(k) kmeans(clus_x, k, nstart = 25, iter.max = 50)), clus_k)
-clus_share <- vapply(clus_fits, \(f) f$betweenss / f$totss, 0)
+ft_fit <- kmeans(scale(ft_x), 3, nstart = 50, iter.max = 100)
+ft_prof <- events |> mutate(k = ft_fit$cluster) |> summarize(dry = mean(coalesce(rain_6h, 0) < 0.05), surge = median(surge_ft, na.rm = TRUE), .by = k)
+ft_dry <- ft_prof$k[which.max(ft_prof$dry)]
+ft_storm <- setdiff(ft_prof$k[order(-ft_prof$surge)], ft_dry)[1]
+ft_key <- setNames(c("dry", "storm", "rain"), c(ft_dry, ft_storm, setdiff(1:3, c(ft_dry, ft_storm))))
+events$kind <- unname(ft_key[as.character(ft_fit$cluster)])
+kinds <- c(storm = "Coastal-storm", rain = "Summer rain", dry = "Dry-weather")
+kind_col <- c(storm = oi[["blue"]], rain = oi[["green"]], dry = oi[["vermillion"]])
+kind_desc <- events |> summarize(n = n(), depth = median(depth_in), hours = median(duration_min) / 60, summer = mean(month %in% 6:9), .by = kind) |>
+  arrange(match(kind, names(kinds)))
+ft_cnt <- table(factor(events$site_id, ft_sites$site_id), factor(events$kind, names(kinds)))
+ft_cnt <- matrix(ft_cnt, nrow(ft_cnt), dimnames = list(NULL, names(kinds)))
+ft_n <- rowSums(ft_cnt)
+
+# Streets with few floods are nudged toward the typical mix. The typical mix and the default nudge
+# come from all streets' counts (Dirichlet-multinomial maximum likelihood).
+ft_alpha <- local({
+  nll <- function(la) { a <- exp(la); A <- sum(a); -sum(lgamma(A) - lgamma(ft_n + A) + rowSums(lgamma(sweep(ft_cnt, 2, a, "+"))) - sum(lgamma(a))) }
+  setNames(exp(optim(rep(0, 3), nll, method = "L-BFGS-B", lower = -8, upper = 10)$par), names(kinds))
+})
+ft_typical <- ft_alpha / sum(ft_alpha)
+ft_nudge0 <- round(2 * sum(ft_alpha)) / 2
+# likely mix, main kind, and how sure: the share of 1,000 plausible mixes whose largest share is the same kind
+ft_mix_at <- function(strength) {
+  post <- sweep(ft_cnt, 2, strength * ft_typical, "+")
+  mix <- post / rowSums(post)
+  main <- max.col(mix, ties.method = "first")
+  set.seed(608)
+  sure <- rowMeans(vapply(1:1000, \(i) { g <- matrix(rgamma(length(post), post), nrow(post)); max.col(g, ties.method = "first") == main }, logical(nrow(post))))
+  list(mix = mix, main = main, sure = sure)
+}
+ft_choices <- with(ft_sites[order(ft_sites$site), ], setNames(site_id, paste0(site, " (", ft_n[match(site_id, ft_sites$site_id)], " floods)")))
 
 stories <- read.csv(file.path("www", "stories", "manifest.csv"))
 progress("Building the page")

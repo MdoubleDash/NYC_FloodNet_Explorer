@@ -1,4 +1,4 @@
-prof_x <- c(`Peak 1 h rain at the sensor (in)` = "rain_1h", `24 h rain at the sensor (in)` = "rain_24h",
+prof_x <- c(`Peak 1 hour rain at the sensor (in)` = "rain_1h", `24 hour rain at the sensor (in)` = "rain_24h",
             `Water level at nearest gauge (ft NAVD88)` = "tide_ft", `Surge at NOAA gauge, at peak water (ft)` = "surge_ft")
 
 profile_ui <- function() {
@@ -15,7 +15,10 @@ profile_ui <- function() {
       uiOutput("prof_kpis"),
       layout_columns(
         col_widths = c(7, 5),
-        card(full_screen = TRUE, card_header(textOutput("prof_hist_title", inline = TRUE)), plotlyOutput("prof_history", height = "300px")),
+        card(full_screen = TRUE,
+             card_header(class = "d-block", textOutput("prof_hist_title", inline = TRUE),
+                         div(class = "small text-muted fw-normal", "Each point is one flood recorded by this sensor. Height is the maximum depth, and bigger points lasted longer.")),
+             plotlyOutput("prof_history", height = "300px")),
         card(full_screen = TRUE, card_header(textOutput("prof_depth_title", inline = TRUE)), plotlyOutput("prof_depth", height = "300px"))
       ),
       layout_columns(
@@ -28,7 +31,7 @@ profile_ui <- function() {
         card(full_screen = TRUE, card_header(textOutput("prof_curve_title", inline = TRUE)), plotlyOutput("prof_curve", height = "300px"))
       ),
       card(full_screen = TRUE,
-           card_header("Every recorded flood at this site (raw records). Select a row to draw its depth curve."),
+           card_header("Every flood recorded at this site. Select a row to see its depth over time."),
            DTOutput("prof_events"))
     )
   )
@@ -44,7 +47,7 @@ profile_server <- function(input, output, session) {
     tagList(
       p(txt(strong(s$borough), ", ", tolower(s$type), " site, ", s$n_sensors, if (s$n_sensors > 1) " sensors" else " sensor",
             ", installed ", fd(s$installed), if (!is.na(s$removed)) paste0(", removed ", fd(s$removed)), ".",
-            br(), "Nearest tide gauge: ", tide_names[[s$gauge]], ". Ground ", num(s$ground_in, 1), " in above the local low point.")),
+            br(), "Nearest tide gauge: ", tide_names[[s$gauge]], ". The ground at the sensor is ", num(s$ground_in, 1), " in above the lowest nearby point.")),
       tags$table(class = "table table-sm small mb-2",
                  tags$thead(tags$tr(tags$th("DEP flood map"), tags$th("Class"))),
                  tags$tbody(lapply(names(maps), \(n) tags$tr(tags$td(n), tags$td(style = "white-space:nowrap",
@@ -56,7 +59,7 @@ profile_server <- function(input, output, session) {
     rank <- sum(sites$events_per_year > s$events_per_year & sites$sensor_years >= 1) + 1
     layout_column_wrap(
       width = "160px", fill = FALSE,
-      kpi("Events", num(s$events), paste(num(s$sensor_years, 1), "sensor-years")),
+      kpi("Floods", num(s$events), paste(num(s$sensor_years, 1), "sensor-years")),
       kpi("Per sensor-year", num(s$events_per_year, 1), if (s$sensor_years >= 1) paste0("rank ", rank, " of ", sum(sites$sensor_years >= 1)) else "under 1 sensor-year"),
       kpi("Median depth", if (nrow(e)) paste(num(s$depth_med, 1), "in") else "none", if (nrow(e)) paste("max", num(s$depth_max, 1), "in")),
       kpi("Median duration", if (nrow(e)) paste(num(s$duration_med, 0), "min") else "none", if (nrow(e)) paste0(pct(s$dry_share), " in dry weather")),
@@ -84,8 +87,8 @@ profile_server <- function(input, output, session) {
     if (!nrow(e)) return(paste(s$site, "has not flooded since it was installed"))
     by_y <- site_year[site_year$site_id == s$site_id & site_year$sensor_years > 0.25, ] |> mutate(r = events / sensor_years)
     yb <- by_y[which.max(by_y$r), ]
-    if (!nrow(yb)) return(paste(nrow(e), "floods recorded"))
-    paste0(nrow(e), " floods; the worst year was ", yb$year, " with ", num(yb$r, 1), " per sensor-year")
+    if (!nrow(yb)) return(paste(s$site, "has had", nrow(e), if (nrow(e) == 1) "flood" else "floods"))
+    paste0(s$site, " has had ", nrow(e), if (nrow(e) == 1) " flood" else " floods", ", with ", yb$year, " the worst year (", num(yb$r, 1), " floods per sensor-year)")
   })
   output$prof_history <- renderPlotly({
     e <- ev(); req(nrow(e) > 0)
@@ -109,7 +112,7 @@ profile_server <- function(input, output, session) {
     plot_ly(alpha = 0.7) |>
       add_histogram(x = ref, histnorm = "percent", xbins = br, name = paste("All", tolower(s$type), "sites"), marker = list(color = "#C8C8C8")) |>
       add_histogram(x = e$depth_in, histnorm = "percent", xbins = br, name = "This site", marker = list(color = type_col[[s$type]])) |>
-      layout(barmode = "overlay", xaxis = list(title = "Max depth (in)", range = c(0, min(br$end, 40))), yaxis = list(title = "Share of events (%)")) |>
+      layout(barmode = "overlay", xaxis = list(title = "Max depth (in)", range = c(0, min(br$end, 40))), yaxis = list(title = "Share of floods (%)")) |>
       pcfg()
   })
 
@@ -117,9 +120,9 @@ profile_server <- function(input, output, session) {
     e <- ev(); req(nrow(e) > 0)
     x <- e[[input$prof_x]]; ok <- !is.na(x)
     r <- if (sum(ok) >= 5) cor(x[ok], e$depth_in[ok], method = "spearman") else NA
-    lab <- sub(" \\(.*", "", names(prof_x)[prof_x == input$prof_x])
+    lab <- gsub(" at the sensor| \\(.*", "", names(prof_x)[prof_x == input$prof_x])
     if (is.na(r)) return(paste("Depth vs", tolower(lab)))
-    paste0(lab, if (abs(r) >= 0.4) " tracks depth " else if (abs(r) >= 0.2) " loosely tracks depth " else " barely explains depth ", "(rank r = ", num(r, 2), ")")
+    paste0(lab, if (abs(r) >= 0.4) " tracks depth " else if (abs(r) >= 0.2) " loosely tracks depth " else " barely explains depth ", "(correlation = ", num(r, 2), ")")
   })
   output$prof_driver <- renderPlotly({
     e <- ev(); req(nrow(e) > 0)
@@ -149,7 +152,7 @@ profile_server <- function(input, output, session) {
   })
   output$prof_curve_title <- renderText({
     e <- sel_event()
-    paste0("Flood of ", fdt(e$start), ": ", num(e$depth_in, 1), " in at ", num(e$to_peak_min, 0), " min, gone after ", num(e$duration_min, 0), " min")
+    paste0("Flood on ", mdy(e$start), " at ", format(e$start, "%H:%M"), ": peaked at ", num(e$depth_in, 1), " in after ", num(e$to_peak_min, 0), " minutes and drained after ", num(e$duration_min, 0))
   })
   output$prof_curve <- renderPlotly({
     e <- sel_event(); s <- series[[e$event_id]]

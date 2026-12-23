@@ -11,7 +11,7 @@ stories_ui <- function() {
         tags$nav(class = "nav nav-pills flex-column st-nav", `aria-label` = "Data stories",
                  lapply(seq_along(deck), \(i) tags$button(type = "button", class = "nav-link", `data-story` = i - 1,
                                                           span(deck[[i]]$title), span(class = "st-n", length(deck[[i]]$figs))))),
-        p(class = "small text-muted mt-2", "Figures from the earlier DATA608 data stories. Use Previous and Next or the left and right arrow keys; the last figure leads into the next story.")
+        p(class = "small text-muted mt-2", "Figures from the earlier DATA608 data stories. Use Previous and Next or the left and right arrow keys. The last figure leads into the next story.")
       ),
       div(class = "st-stage",
           div(class = "st-head",

@@ -6,11 +6,10 @@ suppressPackageStartupMessages({
 
 oi <- c(orange = "#E69F00", sky = "#56B4E9", green = "#009E73", yellow = "#F0E442",
         blue = "#0072B2", vermillion = "#D55E00", purple = "#CC79A7", black = "#000000", gray = "#999999")
-type_col <- c(Tidal = oi[["blue"]], Rain = oi[["orange"]])
+type_col <- c(Tidal = oi[["blue"]], Stormwater = oi[["orange"]])
 map_col <- c(none = "#C8C8C8", nuisance = oi[["sky"]], deep = oi[["blue"]])
 rate_col <- c("None" = "#C8C8C8", "Up to 1" = "#FA9FB5", "1 to 5" = "#DD3497", "Over 5" = "#7A0177")
 dep_tile_col <- c(nuisance = "#73B2FF", deep = "#0070FF", high_tide = "#FFAA00")
-cluster_col <- unname(oi[c("blue", "orange", "green", "vermillion", "purple", "sky", "yellow", "black")])
 rain_bins <- c(0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 4)
 rain_pal <- leaflet::colorBin(colorRampPalette(c("#DCEEFB", "#56B4E9", "#0072B2", "#062A4D"))(7),
                               domain = NULL, bins = rain_bins, na.color = "transparent")
