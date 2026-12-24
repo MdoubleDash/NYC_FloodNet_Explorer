@@ -12,7 +12,7 @@ about_ui <- function() {
           "Clicking a site on any map or a point in the Rain vs tide plot also opens its profile.")),
         p(txt(strong("Storms"), " replays a storm day hour by hour: press play to watch radar rain cross the city while sensors light up as they flood, ",
           "next to citywide rain, tide and surge at the gauges, and airport wind. ", strong("Rain vs tide"), " places every flood by how rare its rain was and how high the surge was at the nearest NOAA gauge. ",
-          strong("Flood types"), " sorts every flood into one of three kinds (coastal-storm, summer rain, dry-weather) and shows each street by its mix of the three, with how sure we can be for streets with few floods. ",
+          strong("Flood types"), " sorts every flood into one of three kinds (coastal-storm, summer rain, dry-weather) and shows each street by its mix of the three, with how sure we can be of its main kind. ",
           strong("Flood maps"), " overlays the sensors on DEP's modeled stormwater flood maps and reports how often the two agree.")),
         p("Use the app to see how a specific street floods and how it compares with the rest of the city, what happened on a block during a storm, ",
           "whether a flood came with heavy rain, a coastal surge or both, and whether the city's flood maps match what the sensors measured."),
@@ -34,8 +34,10 @@ about_ui <- function() {
                   "High surge means 1 ft or more. ", "Surge at the hour the water peaked",
                   " (the default) is the surge in the hour of the highest water level during the flood. ", "Largest surge", " is the maximum over the flood window, which can come hours before or after high water.")),
           tags$li(txt("Flood kinds are k-means clusters (k = 3, 50 random starts) of individual floods on depth, duration, rain and its ARI, whether it was dry, surge at the gauge, and month. ",
-                  "For the ", nrow(ft_sites), " sites with at least 3 floods and half a sensor-year, each street's mix is its counts plus a nudge toward the citywide mix, sized by a Dirichlet-multinomial fit to all streets. ",
-                  "How sure is the share of 1,000 draws of plausible mixes that give the same main kind. Grouping streets into types was tried and dropped: no method we tried beat a fair null."))
+                  "For the ", nrow(ft_sites), " sites with at least 3 floods and half a sensor-year, each street's mix is its own counts plus a nudge toward the typical mix of similar streets. ",
+                  "The typical mix and the size of the nudge come from a Dirichlet-multinomial model fitted separately to tidal and other streets, because tidal streets get far more dry-weather floods. ",
+                  "The same model gives each share a 90% range. \"How sure\" is the share of 1,000 random plausible mixes for the street that give the same main kind. ",
+                  "We also tried sorting streets into types by their mix. Our tests could not show those types were real, so the app shows each street's own mix instead."))
         ),
         h3("Caveats"),
         tags$ul(

@@ -3025,10 +3025,10 @@
       "checksum": "0b5c900a997a339c76b8885df16d7d14"
     },
     "R/01_data.R": {
-      "checksum": "fd0e43d86b51df213a265ed6f558df14"
+      "checksum": "6f2be274c5622a737905dadd072ba608"
     },
     "R/tab_about.R": {
-      "checksum": "7d4aecb181565ab4ecc5ae7a6d378e02"
+      "checksum": "012ee1ae231ad18364a92c473fc4df80"
     },
     "R/tab_drivers.R": {
       "checksum": "86336f3fe3d8f6e1e4af93b94bdda695"
@@ -3037,7 +3037,7 @@
       "checksum": "6422eff80a4d4442b8e3f6047c6e3c67"
     },
     "R/tab_floodtypes.R": {
-      "checksum": "dd3d91f37f7568691f7d3443d42231f7"
+      "checksum": "2f6b4dd1acdb5840288cf982e3bd7bd4"
     },
     "R/tab_hotspots.R": {
       "checksum": "9da9346485cd9084aac3dc4993f5a308"
