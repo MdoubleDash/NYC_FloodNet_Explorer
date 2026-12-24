@@ -45,7 +45,7 @@ storm_window <- \(d) hour_index(as.POSIXct(paste(as.Date(d) - 1, "12:00"), tz = 
 
 progress("Sorting floods into kinds")
 # Each flood is sorted into one of three kinds by k-means on eight event features. Site groups were tried
-# and dropped: they did not beat a fair null, so each street is shown by its own mix of kinds instead.
+# and dropped: our tests could not show they were real, so each street is shown by its own mix of kinds.
 ft_sites <- sites |> filter(events >= 3, sensor_years >= 0.5)
 ft_x <- with(events, cbind(log10(pmax(depth_in, 0.1)), log10(pmax(duration_min, 1)), is.na(ari), log10(pmax(coalesce(ari, 0.01), 0.01)),
                            coalesce(rain_6h, 0) < 0.05, coalesce(surge_ft, median(surge_ft, na.rm = TRUE)), sin(2 * pi * month / 12), cos(2 * pi * month / 12)))
@@ -58,29 +58,30 @@ ft_key <- setNames(c("dry", "storm", "rain"), c(ft_dry, ft_storm, setdiff(1:3, c
 events$kind <- unname(ft_key[as.character(ft_fit$cluster)])
 kinds <- c(storm = "Coastal-storm", rain = "Summer rain", dry = "Dry-weather")
 kind_col <- c(storm = oi[["blue"]], rain = oi[["green"]], dry = oi[["vermillion"]])
-kind_desc <- events |> summarize(n = n(), depth = median(depth_in), hours = median(duration_min) / 60, summer = mean(month %in% 6:9), .by = kind) |>
-  arrange(match(kind, names(kinds)))
 ft_cnt <- table(factor(events$site_id, ft_sites$site_id), factor(events$kind, names(kinds)))
 ft_cnt <- matrix(ft_cnt, nrow(ft_cnt), dimnames = list(NULL, names(kinds)))
 ft_n <- rowSums(ft_cnt)
 
-# Streets with few floods are nudged toward the typical mix. The typical mix and the default nudge
-# come from all streets' counts (Dirichlet-multinomial maximum likelihood).
-ft_alpha <- local({
-  nll <- function(la) { a <- exp(la); A <- sum(a); -sum(lgamma(A) - lgamma(ft_n + A) + rowSums(lgamma(sweep(ft_cnt, 2, a, "+"))) - sum(lgamma(a))) }
+# Streets with few floods are nudged toward the typical mix of similar streets. Tidal streets get many more
+# dry-weather floods, so the typical mix and the strength of the nudge are fitted separately for tidal and
+# other streets (Dirichlet-multinomial maximum likelihood on each group's counts).
+dm_alpha <- function(cnt) {
+  n <- rowSums(cnt)
+  nll <- function(la) { a <- exp(la); A <- sum(a); -sum(lgamma(A) - lgamma(n + A) + rowSums(lgamma(sweep(cnt, 2, a, "+"))) - sum(lgamma(a))) }
   setNames(exp(optim(rep(0, 3), nll, method = "L-BFGS-B", lower = -8, upper = 10)$par), names(kinds))
-})
-ft_typical <- ft_alpha / sum(ft_alpha)
-ft_nudge0 <- round(2 * sum(ft_alpha)) / 2
-# likely mix, main kind, and how sure: the share of 1,000 plausible mixes whose largest share is the same kind
-ft_mix_at <- function(strength) {
-  post <- sweep(ft_cnt, 2, strength * ft_typical, "+")
-  mix <- post / rowSums(post)
-  main <- max.col(mix, ties.method = "first")
-  set.seed(608)
-  sure <- rowMeans(vapply(1:1000, \(i) { g <- matrix(rgamma(length(post), post), nrow(post)); max.col(g, ties.method = "first") == main }, logical(nrow(post))))
-  list(mix = mix, main = main, sure = sure)
 }
+ft_tidal <- ft_sites$tidal
+ft_a_tid <- dm_alpha(ft_cnt[ft_tidal, ]); ft_a_oth <- dm_alpha(ft_cnt[!ft_tidal, ])
+ft_typ_tid <- ft_a_tid / sum(ft_a_tid); ft_typ_oth <- ft_a_oth / sum(ft_a_oth)
+ft_post <- ft_cnt + t(ifelse(matrix(ft_tidal, 3, length(ft_tidal), byrow = TRUE), ft_a_tid, ft_a_oth))
+ft_mix <- ft_post / rowSums(ft_post)
+ft_main <- max.col(ft_mix, ties.method = "first")
+# how sure: the share of 1,000 plausible mixes for the street whose largest share is the same kind
+set.seed(608)
+ft_sure <- rowMeans(vapply(1:1000, \(i) { g <- matrix(rgamma(length(ft_post), ft_post), nrow(ft_post)); max.col(g, ties.method = "first") == ft_main }, logical(nrow(ft_post))))
+# 90% range for each share
+ft_lo <- matrix(qbeta(0.05, ft_post, rowSums(ft_post) - ft_post), nrow(ft_post), dimnames = list(NULL, names(kinds)))
+ft_hi <- matrix(qbeta(0.95, ft_post, rowSums(ft_post) - ft_post), nrow(ft_post), dimnames = list(NULL, names(kinds)))
 ft_choices <- with(ft_sites[order(ft_sites$site), ], setNames(site_id, paste0(site, " (", ft_n[match(site_id, ft_sites$site_id)], " floods)")))
 
 stories <- read.csv(file.path("www", "stories", "manifest.csv"))
